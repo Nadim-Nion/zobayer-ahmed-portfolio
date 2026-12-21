@@ -10,19 +10,31 @@ export const Header = () => {
     localStorage.theme = dark ? "dark" : "light";
   }, [dark]);
   useEffect(() => {
+    const sections = menu.map((id) => document.getElementById(id)!);
     const track = () =>
       mark(
-        menu
+        sections
           .filter(
-            (item) =>
-              document.getElementById(item)!.getBoundingClientRect().top <
-              innerHeight * 0.36,
+            (el) => el.getBoundingClientRect().top <= innerHeight * 0.36 + 1,
           )
-          .pop() || "Home",
+          .pop()?.id || "Home",
       );
-    track();
-    window.addEventListener("scroll", track);
-    return () => window.removeEventListener("scroll", track);
+    let observer: IntersectionObserver;
+    const watch = () => {
+      observer?.disconnect();
+      const top = Math.floor(innerHeight * 0.36);
+      observer = new IntersectionObserver(track, {
+        rootMargin: "-" + top + "px 0px -" + (innerHeight - top - 2) + "px 0px",
+      });
+      sections.forEach((el) => observer.observe(el));
+      track();
+    };
+    watch();
+    window.addEventListener("resize", watch);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", watch);
+    };
   }, []);
   return (
     <header onKeyDown={(e) => e.key === "Escape" && set(false)}>

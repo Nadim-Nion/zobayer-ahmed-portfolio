@@ -1,111 +1,65 @@
 import { useLayoutEffect } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import { inView } from "framer-motion";
 
 export const ScrollAnimations = () => {
   useLayoutEffect(() => {
-    const mm = gsap.matchMedia();
-
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      const reveal = (
-        selector: string,
-        animation: gsap.TweenVars,
-      ) => {
-        gsap.utils.toArray<HTMLElement>(selector).forEach((element) => {
-          gsap.from(element, {
-            opacity: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            ...animation,
-            scrollTrigger: {
-              trigger: element,
-              start: "top 88%",
-              once: true,
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const playing = new Set<Animation>();
+    let stop: (() => void) | undefined;
+    const reset = () => {
+      stop?.();
+      playing.forEach((animation) => animation.cancel());
+      playing.clear();
+    };
+    const start = () => {
+      reset();
+      if (
+        preference.matches ||
+        !window.IntersectionObserver ||
+        !Element.prototype.animate
+      )
+        return;
+      // Observe each row separately so a long section never animates offscreen.
+      stop = inView(
+        "#About .row > div, #Experience > *, #Education h2, #Education article, #Skills h2, #Skills article, footer h2, footer a",
+        (element) => {
+          const heading = element.matches("h2, #About .row > div:first-child");
+          const delay = heading
+            ? 0
+            : element.matches("article,footer a")
+              ? Math.min(
+                  3,
+                  Array.from(element.parentElement!.children).indexOf(element),
+                ) * 70
+              : 85;
+          const animation = element.animate(
+            [
+              {
+                opacity: 0,
+                transform: heading ? "translateX(-1rem)" : "translateY(1.8rem)",
+              },
+              { opacity: 1, transform: "none" },
+            ],
+            {
+              duration: 650,
+              delay,
+              easing: "cubic-bezier(.18,.75,.22,1)",
+              fill: "backwards",
             },
-          });
-        });
-      };
-
-      // Hero parallax
-      gsap.to(".portrait", {
-        yPercent: 8,
-        ease: "none",
-        scrollTrigger: {
-          trigger: "#Home",
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
+          );
+          playing.add(animation);
+          animation.onfinish = () => playing.delete(animation);
+          element.classList.add("arrived");
         },
-      });
-
-      // Section headings
-      reveal("main h2", { y: 40 });
-
-      // About
-      reveal("#About p", { y: 50 });
-
-      // Experience
-      reveal("#Experience article", { x: -45 });
-
-      // Education
-      gsap.from("#Education article", {
-        opacity: 0,
-        y: 50,
-        duration: 0.8,
-        stagger: 0.18,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: "#Education article",
-          start: "top 85%",
-          once: true,
-        },
-      });
-
-      // Skills
-      gsap.from("#Skills > div > *", {
-        opacity: 0,
-        y: 30,
-        stagger: 0.15,
-        duration: 0.7,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: "#Skills",
-          start: "top 85%",
-          once: true,
-        },
-      });
-
-      // Contact
-      reveal("#Contact .wrap", {
-        scale: 0.96,
-        y: 30,
-      });
-
-      // Reading progress
-      gsap.fromTo(
-        ".scroll-progress",
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          ease: "none",
-          scrollTrigger: {
-            start: 0,
-            end: "max",
-            scrub: true,
-          },
-        },
+        { amount: 0.05 },
       );
-    });
-
-    return () => mm.revert();
+    };
+    start();
+    preference.addEventListener("change", start);
+    return () => {
+      reset();
+      preference.removeEventListener("change", start);
+    };
   }, []);
-
-  return (
-    <div
-      aria-hidden="true"
-      className="scroll-progress fixed top-0 left-0 z-50 h-[3px] w-full origin-left scale-x-0 bg-emerald-600"
-    />
-  );
+  return <div aria-hidden="true" className="reading-line" />;
 };

@@ -1,20 +1,20 @@
-import { motion, useReducedMotion } from "framer-motion";
 import { MapPin, Download, ArrowDown } from "lucide-react";
 import { Portrait } from "./Portrait";
 export const Hero = () => (
   <section id="Home" className="wrap hero">
-    <motion.div
-      initial={useReducedMotion() ? false : { y: 15, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5 }}
-    >
+    <div>
       <small>
         <MapPin /> Faridpur, Bangladesh
       </small>
       <h1>
-        Zobayer
-        <br />
-        Ahmed<span>.</span>
+        <b>
+          <i>Zobayer</i>
+        </b>{" "}
+        <b>
+          <i>
+            Ahmed<span>.</span>
+          </i>
+        </b>
       </h1>
       <h3>Administration &amp; Marketing Professional</h3>
       <p>
@@ -30,7 +30,7 @@ export const Hero = () => (
           About me <ArrowDown />
         </a>
       </div>
-    </motion.div>
+    </div>
     <Portrait />
   </section>
 );
