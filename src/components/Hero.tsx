@@ -8,6 +8,9 @@ export const Hero = () => (
       </small>
       <h1>
         <b>
+          <i>Mohammad</i>
+        </b>{" "}
+        <b>
           <i>Zobayer</i>
         </b>{" "}
         <b>

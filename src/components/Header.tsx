@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Sun, Moon, Menu, X, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { menu } from "../data/profile";
 export const Header = () => {
   const [dark, toggle] = useState(() => localStorage.theme === "dark");
@@ -40,7 +40,7 @@ export const Header = () => {
     <header onKeyDown={(e) => e.key === "Escape" && set(false)}>
       <div className="wrap flex items-center justify-between">
         <a className="logo" href="#Home" onClick={() => set(false)}>
-          ZA<span>.</span>
+          MZA<span>.</span>
         </a>
         <nav className={open ? "opened" : ""}>
           {menu.slice(0, -1).map((item) => (
