@@ -422,11 +422,6 @@ h1 b {
     transform: scaleX(1);
   }
 }
-@keyframes drift {
-  to {
-    transform: translateY(7%);
-  }
-}
 @keyframes frameIn {
   from {
     opacity: 0;
@@ -479,7 +474,6 @@ h1 b {
   .btn svg,
   .skill,
   .skill svg,
-  .arch img,
   footer a {
     transition:
       transform 0.32s,
@@ -496,17 +490,13 @@ h1 b {
       animation: fillLine linear both;
       animation-timeline: scroll(root);
     }
-    @media (width>=64rem) {
-      .portrait {
-        animation: drift linear both;
-        animation-timeline: view();
-        animation-range: exit 0% exit 100%;
-      }
-    }
   }
   @media (hover: hover) {
+    .arch img {
+      transition: scale 0.32s;
+    }
     .arch:hover img {
-      transform: scale(1.035);
+      scale: 1.035;
     }
     .skill:hover {
       transform: translateY(-4px);

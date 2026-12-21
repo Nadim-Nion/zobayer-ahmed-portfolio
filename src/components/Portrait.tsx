@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 export const Portrait = () => {
+  const photo = useRef<HTMLImageElement>(null);
   const plant = useRef<SVGSVGElement>(null);
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
@@ -11,13 +12,51 @@ export const Portrait = () => {
         duration: 1.2,
         transformOrigin: "bottom",
       });
+
+      const image = photo.current!;
+      const leaves = plant.current!;
+      const frame = image.closest(".portrait")!;
+      let disposed = false;
+      let motion: gsap.core.Timeline | undefined;
+      // Load only when motion is allowed. Keep the static portrait if the chunk fails.
+      void import("gsap/ScrollTrigger")
+        .then(({ ScrollTrigger }) => {
+          if (disposed) return;
+          gsap.registerPlugin(ScrollTrigger);
+          motion = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+              trigger: frame,
+              start: () =>
+                matchMedia("(min-width:48rem)").matches ? 0 : "clamp(top 68%)",
+              end: "bottom top",
+              scrub: 0.32,
+              invalidateOnRefresh: true,
+            },
+          });
+          motion
+            .to(image, { yPercent: 14 }, 0)
+            .to(leaves, { yPercent: -23 }, 0);
+        })
+        .catch((error) => console.warn("Portrait motion unavailable", error));
+      return () => {
+        disposed = true;
+        motion?.scrollTrigger?.kill();
+        motion?.revert();
+      };
     });
     return () => mm.revert();
   }, []);
   return (
     <div className="portrait">
       <div className="arch">
-        <img src="./zobayer.webp" alt="Zobayer Ahmed" />
+        <img
+          ref={photo}
+          width={1366}
+          height={2048}
+          src="./zobayer.webp"
+          alt="Zobayer Ahmed"
+        />
       </div>
       <svg
         ref={plant}
