@@ -11,7 +11,7 @@ export const About = () => (
       </div>
       <div>
         <p>
-          I’m Zobayer Ahmed, based in Faridpur, Bangladesh. I worked in
+          I’m Mohammad Zobayer Ahmed, based in Faridpur, Bangladesh. I worked in
           administration and marketing at a local co-operative from 2016 to
           2022. My studies took me from social science to library and
           information science.
