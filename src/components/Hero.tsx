@@ -25,7 +25,7 @@ export const Hero = () => (
         and Information Science.
       </p>
       <div className="flex flex-wrap gap-3">
-        <a className="btn" download href="./Mohammad-Zobayer-Ahmed-CV.pdf">
+        <a className="btn" download href="./Mohammad-Zobayer-Ahmed-Professional-CV.pdf">
           <Download />
           Download CV
         </a>
